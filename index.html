@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お正月ダーツおみくじ</title>
+
+<style>
+body {
+  margin: 0;
+  background: #fff5e6;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  text-align: center;
+}
+
+/* ───── 謹賀新年ヘッダー ───── */
+.header {
+  background: linear-gradient(90deg, #ff0000, #ffffff);
+  padding: 20px 0;
+  color: #000;
+  font-size: 26px;
+  font-weight: bold;
+}
+.header-sub {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+/* ───── ダーツ盤 ───── */
+#wheel {
+  width: 80vw;
+  height: 80vw;
+  border-radius: 50%;
+  margin: 20px auto;
+  position: relative;
+  overflow: hidden;
+  border: 6px solid #d4af37;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+
+/* セグメント */
+.segment {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0% 0%;
+}
+
+/* 色（ダーツ盤の色は指定順にしなくてOK） */
+.red { background: #ff4d4d; }
+.blue { background: #4d79ff; }
+.green { background: #33cc33; }
+.yellow { background: #ffdb4d; }
+.orange { background: #ff9933; }
+.purple { background: #b366ff; }
+.black { background: #333; }
+
+/* ───── ダーツの矢（立体風） ───── */
+#dart {
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-bottom: 40px solid #c00;
+  position: absolute;
+  top: calc(50% - 20px);
+  left: calc(50% - 15px);
+  z-index: 10;
+}
+
+.fin {
+  width: 20px;
+  height: 30px;
+  background: #eee;
+  position: absolute;
+  top: -30px;
+  left: -10px;
+  border-radius: 4px;
+  box-shadow: 0 0 4px rgba(0,0,0,0.4);
+  transform-origin: bottom center;
+}
+.fin1 { transform: rotateY(0deg); }
+.fin2 { transform: rotateY(60deg); }
+.fin3 { transform: rotateY(120deg); }
+
+/* ───── ボタン ───── */
+button {
+  width: 70%;
+  padding: 15px;
+  font-size: 20px;
+  background: #ff3333;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  margin-top: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+/* ───── 景品一覧（スクロール） ───── */
+.prize-list {
+  width: 90%;
+  height: 180px;
+  margin: 15px auto;
+  overflow-y: scroll;
+  background: #fff;
+  border: 3px solid #d4af37;
+  border-radius: 10px;
+  padding: 10px 0;
+}
+
+.prize {
+  width: 90%;
+  margin: 8px auto;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #000;
+}
+
+/* 豪華順の色 */
+.gold { background: #ffd700; }
+.blue2 { background: #4169e1; color: #fff; }
+.green2 { background: #006241; color: #fff; }
+.black2 { background: #000; color: #ff9900; }
+.pink { background: #ff7f7f; }
+.sky { background: #87cefa; }
+
+/* ───── 結果表示 ───── */
+#result {
+  display: none;
+  width: 80%;
+  margin: 20px auto;
+  background: #fff;
+  border: 4px solid #ff0000;
+  border-radius: 10px;
+  padding: 20px;
+  font-size: 22px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🎍 謹賀新年 🎍</div>
+<div class="header-sub">今年の運試しダーツ</div>
+
+<!-- ダーツ盤 -->
+<div id="wheel"></div>
+
+<!-- ダーツの矢 -->
+<div id="dart">
+  <div class="fin fin1"></div>
+  <div class="fin fin2"></div>
+  <div class="fin fin3"></div>
+</div>
+
+<button onclick="spin()">投げる！</button>
+
+<!-- 景品一覧 -->
+<div class="prize-list">
+  <div class="prize gold">お年玉5000円</div>
+  <div class="prize blue2">図書カード2000円分</div>
+  <div class="prize green2">スタバカード1000円分</div>
+  <div class="prize black2">Amazonカード1000円分</div>
+  <div class="prize pink">お年玉500円</div>
+  <div class="prize sky">文具セット</div>
+</div>
+
+<!-- 結果 -->
+<div id="result">
+  <div style="font-size:28px; font-weight:bold;">はずれｗ</div>
+  <div style="margin-top:10px;">運に頼ってるようじゃ受かりませんよｗ</div>
+</div>
+
+<script>
+/* ───── ダーツ盤の生成（7分割） ───── */
+const wheel = document.getElementById("wheel");
+const colors = ["red","blue","green","yellow","orange","purple","black"]; // 最後が極小はずれ
+
+colors.forEach((c, i) => {
+  const seg = document.createElement("div");
+  seg.className = "segment " + c;
+
+  const angle = (360 / colors.length) * i;
+  seg.style.transform = `rotate(${angle}deg) skewY(-30deg)`;
+
+  wheel.appendChild(seg);
+});
+
+/* ───── 回転（絶対ハズレ） ───── */
+let spinning = false;
+
+function spin() {
+  if (spinning) return;
+  spinning = true;
+
+  const wheel = document.getElementById("wheel");
+  const result = document.getElementById("result");
+  result.style.display = "none";
+
+  let angle = 0;
+  let speed = 40; // 初速
+
+  const timer = setInterval(() => {
+    angle += speed;
+    wheel.style.transform = `rotate(${angle}deg)`;
+
+    speed *= 0.96; // 徐々に減速
+
+    if (speed < 0.5) {
+      clearInterval(timer);
+
+      // 最終的に「はずれ」の位置に合わせる
+      const finalAngle = angle + (360 - (360 / colors.length));
+      wheel.style.transform = `rotate(${finalAngle}deg)`;
+
+      setTimeout(() => {
+        result.style.display = "block";
+        spinning = false;
+      }, 600);
+    }
+  }, 20);
+}
+</script>
+
+</body>
+</html>
